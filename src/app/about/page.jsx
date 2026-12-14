@@ -1,8 +1,8 @@
 import React from 'react'
-import Story from '../components/story'
-import Stats from '../components/stats'
-import Team from '../components/team'
-import Delivery from '../components/delivery'
+import Story from '../components/about/story'
+import Stats from '../components/about/stats'
+import Team from '../components/about/team'
+import Delivery from '../components/shared/delivery'
 
 const page = () => {
   return (

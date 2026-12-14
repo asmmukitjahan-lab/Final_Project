@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { Inter, Poppins } from "next/font/google";
+import Image from "next/image";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"] });
@@ -21,7 +22,7 @@ const defaultParagraphs = [
 export default function Story({
   title = "Our Story",
   paragraphs = defaultParagraphs,
-  image = "./story.png",
+  image = "/story.png",
   imageAlt = "Two women shopping with bags",
 }) {
   return (
@@ -66,10 +67,12 @@ export default function Story({
 
         {/* Image */}
         <div className="relative h-[400px] w-full overflow-hidden rounded sm:h-[609px] lg:w-[705px] lg:shrink-0">
-          <img
+          <Image
             src={image}
             alt={imageAlt}
-            className="absolute inset-0 h-full w-full object-cover"
+            fill
+            className="object-cover"
+            sizes="(max-width: 1024px) 100vw, 705px"
           />
         </div>
       </div>

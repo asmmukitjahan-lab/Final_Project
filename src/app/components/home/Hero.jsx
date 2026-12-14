@@ -91,7 +91,17 @@ const ArrowRight = () => (
   </svg>
 );
 
-const AppleLogo = () => <img src="/apple.png" alt="logo" />;
+// const AppleLogo = () => <Image src="/apple.png" alt="logo" />;
+
+const AppleLogo = () => (
+  <Image
+    src="/apple.png"
+    alt="Apple logo"
+    width={40}
+    height={49}
+    className="h-auto w-10"
+  />
+);
 
 /* ------------------------------------------------------------------ */
 /* Sidebar (category menu with flyout sub-menus)                       */
@@ -207,6 +217,8 @@ function BannerSlider() {
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Read the browser preference after hydration, then subscribe to changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReduceMotion(mq.matches);
     const onChange = (e) => setReduceMotion(e.matches);
     mq.addEventListener("change", onChange);

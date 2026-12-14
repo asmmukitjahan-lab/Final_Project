@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Poppins } from "next/font/google";
-import Button from "../components/commonbutton";
+import Button from "../components/common/commonbutton";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 

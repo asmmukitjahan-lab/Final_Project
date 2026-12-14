@@ -27,6 +27,8 @@ export function WishlistProvider({ children }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
+      // Restore after hydration to keep the server and initial client render consistent.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setItems(JSON.parse(saved));
     } catch {
       /* ignore broken storage */

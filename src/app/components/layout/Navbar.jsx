@@ -1,11 +1,11 @@
 "use client";
 import { usePathname } from "next/navigation";
 import TopHeader from "./topheader";
-import AccountDrop from "./accountdrop";
+import AccountDrop from "../account/accountdrop";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useCart } from "@/app/components/cartcontext";
-import { useWishlist } from "@/app/components/wishlistcontext";
+import { useCart } from "@/app/components/cart/cartcontext";
+import { useWishlist } from "@/app/components/wishlist/wishlistcontext";
 
 const links = [
   { label: "Home", href: "/", active: true },
@@ -17,7 +17,7 @@ const links = [
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const pathname = usePathname("");
+  const pathname = usePathname();
   const { totalCount: cartCount } = useCart();
   const { totalCount: wishlistCount } = useWishlist();
 

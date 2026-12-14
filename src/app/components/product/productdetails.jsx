@@ -5,9 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Inter, Poppins } from "next/font/google";
-import { useCart } from "@/app/components/cartcontext";
-import { useWishlist } from "@/app/components/wishlistcontext";
-import RelatedCard from "./related";
+import { useCart } from "../cart/cartcontext";
+import { useWishlist } from "../wishlist/wishlistcontext";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
@@ -92,22 +91,6 @@ function StarIcon({ className }) {
     </svg>
   );
 }
-function HeartIcon({ filled, className = "h-5 w-5" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-    </svg>
-  );
-}
 
 function Stars({ rating }) {
   return (
@@ -130,7 +113,40 @@ function Stars({ rating }) {
   );
 }
 
+function HeartIcon({ filled, className = "h-5 w-5" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+  );
+}
 
+function EyeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
 
 function TruckIcon() {
   return (
@@ -173,6 +189,83 @@ function ReturnIcon() {
   );
 }
 
+/* ---------- related card ---------- */
+
+function RelatedCard({ product }) {
+  const { addToCart } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const liked = isInWishlist(product.name);
+
+  return (
+    <div className="w-[270px] shrink-0">
+      <div className="group relative h-[250px] w-[270px] overflow-hidden rounded bg-[#F5F5F5]">
+        {product.discount ? (
+          <span className="absolute left-3 top-3 rounded bg-[#DB4444] px-3 py-1 text-xs leading-[18px] text-[#FAFAFA]">
+            -{product.discount}%
+          </span>
+        ) : null}
+
+        <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => toggleWishlist(product)}
+            aria-label="Add to wishlist"
+            aria-pressed={liked}
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-black transition hover:text-[#DB4444]"
+          >
+            <HeartIcon filled={liked} className={`h-5 w-5 ${liked ? "text-[#DB4444]" : ""}`} />
+          </button>
+          <button
+            type="button"
+            aria-label="Quick view"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-black transition hover:text-[#DB4444]"
+          >
+            <EyeIcon />
+          </button>
+        </div>
+
+        <Link href={`/product/${product.id}`} className="flex h-full w-full items-center justify-center">
+          <Image
+            src={product.image}
+            alt={product.name}
+            width={190}
+            height={180}
+            className="h-[180px] w-[190px] object-contain"
+          />
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => addToCart(product)}
+          className="absolute bottom-0 left-0 h-[41px] w-full translate-y-full bg-black text-base font-medium text-white transition-transform duration-200 group-hover:translate-y-0 focus-visible:translate-y-0"
+        >
+          Add To Cart
+        </button>
+      </div>
+
+      <h3 className="mt-4 text-base font-medium leading-6 text-black">
+        <Link
+          href={`/product/${product.id}`}
+          className="transition-colors hover:text-[#DB4444]"
+        >
+          {product.name}
+        </Link>
+      </h3>
+      <div className="mt-2 flex gap-3 text-base font-medium leading-6">
+        <span className="text-[#DB4444]">${product.price}</span>
+        {product.oldPrice ? (
+          <span className="text-black/50 line-through">${product.oldPrice}</span>
+        ) : null}
+      </div>
+      <div className="mt-2 flex items-center gap-2.5">
+        <Stars rating={product.rating} />
+        <span className="text-sm font-semibold leading-[21px] text-black/50">
+          ({product.reviews})
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- page section ---------- */
 
@@ -205,7 +298,7 @@ export default function ProductDetails({
 
   return (
     <section
-      className={`${poppins.className} mt-20 mb-[140px] mx-auto w-full max-w-[1170px] bg-white text-black xl:px-0`}
+      className={`${poppins.className} mx-auto w-full max-w-[1170px] bg-white px-4 pb-20 pt-12 text-black xl:px-0`}
     >
       {/* Breadcrumb */}
       <nav
@@ -230,7 +323,7 @@ export default function ProductDetails({
       <div className="mt-20 flex flex-col gap-10 lg:flex-row lg:gap-0">
         {/* Thumbnails */}
         <div className="flex gap-4 overflow-x-auto lg:w-[170px] lg:shrink-0 lg:flex-col lg:overflow-visible">
-          {product.thumbnails.map((src) => (
+          {(product.thumbnails?.length ? product.thumbnails : [product.image]).map((src) => (
             <button
               key={src}
               type="button"
@@ -289,6 +382,7 @@ export default function ProductDetails({
           <hr className="mt-6 border-0 border-t border-black/50" />
 
           {/* Colours */}
+          {product.colors?.length > 0 && (
           <div className="mt-5 flex items-center gap-6">
             <span className={`${inter.className} text-xl leading-6 tracking-[0.03em]`}>
               Colours:
@@ -311,8 +405,10 @@ export default function ProductDetails({
               ))}
             </div>
           </div>
+          )}
 
           {/* Size */}
+          {product.sizes?.length > 0 && (
           <div className="mt-[22px] flex items-center gap-6">
             <span className={`${inter.className} text-xl leading-6 tracking-[0.03em]`}>
               Size:
@@ -335,6 +431,7 @@ export default function ProductDetails({
               ))}
             </div>
           </div>
+          )}
 
           {/* Quantity + buy */}
           <div className="mt-6 flex items-center">

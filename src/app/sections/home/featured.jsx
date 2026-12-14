@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Inter, Poppins } from "next/font/google";
-import SectionHeading from "../components/SectionHeading";
+import SectionHeading from "../../components/common/SectionHeading";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"] });

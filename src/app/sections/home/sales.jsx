@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useCart } from "@/app/components/cartcontext";
-import { useWishlist } from "@/app/components/wishlistcontext";
+import { useCart } from "@/app/components/cart/cartcontext";
+import { useWishlist } from "@/app/components/wishlist/wishlistcontext";
 import { Inter, Poppins } from "next/font/google";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });

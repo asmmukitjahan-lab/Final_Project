@@ -1,22 +1,26 @@
 import React from 'react'
-import Hero from './components/Hero'
-import Sales from './sections/sales'
-import Category from './sections/categories'
-import Music from './sections/music'
-import ExploreProducts from './sections/exploreproducts'
-import Featured from './featured/featured'
-import Delivery from './components/delivery'
-import Products from './sections/products'
+import Hero from './components/home/Hero'
+import Sales from './sections/home/sales'
+import Category from './sections/home/category'
+import Music from './sections/home/music'
+import ExploreProducts from './sections/home/exploreproducts'
+import Featured from './sections/home/featured'
+import Delivery from './components/shared/delivery'
+import Products from './sections/home/products'
+import { getProducts } from './data/dummyjson'
 
-const page = () => {
+const page = async () => {
+  const products = await getProducts(30);
+  const discountedProducts = products.filter((product) => product.discount);
+
   return (
     <div>
       <Hero/>
-      <Sales/>
+      <Sales products={discountedProducts.slice(0, 8)} />
       <Category/>
-      <Products/>
+      <Products products={products.slice(0, 4)} />
       <Music/>
-      <ExploreProducts/>
+      <ExploreProducts products={products.slice(4, 12)} />
       <Featured/>
       <Delivery/>
     </div>

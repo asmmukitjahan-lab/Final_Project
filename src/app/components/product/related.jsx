@@ -1,8 +1,8 @@
 import Image from "next/image";
 
 
-import { useCart } from "@/app/components/cartcontext";
-import { useWishlist } from "@/app/components/wishlistcontext";
+import { useCart } from "@/app/components/cart/cartcontext";
+import { useWishlist } from "@/app/components/wishlist/wishlistcontext";
 
 
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -128,7 +129,13 @@ const Footer = () => {
                   aria-label="Subscribe"
                   className="ml-2 shrink-0 cursor-pointer"
                 >
-                  <img src="./iconfooter.png" alt="icon" />
+                  <Image
+                    src="/iconfooter.png"
+                    alt="Subscribe"
+                    width={24}
+                    height={24}
+                    className="h-6 w-6"
+                  />
                 </button>
               </form>
             </div>

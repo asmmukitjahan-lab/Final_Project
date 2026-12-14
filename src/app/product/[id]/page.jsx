@@ -1,24 +1,29 @@
-// src/app/product/[id]/page.jsx
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import ProductDetails from "@/app/components/productdetails";
+import ProductDetails from "@/app/components/product/productdetails";
+import { API, toCard, toDetail } from "@/app/data/dummyjson";
 
+async function Content({ params }) {
+  const { id } = await params;
 
-async function ProductContent({ params }) {
-  const { id } = await params;                        // URL theke id (eta string)
+  const res = await fetch(`${API}/products/${id}`);
+  if (!res.ok) notFound();
+  const p = await res.json();
 
-  const product = products.find((p) => String(p.id) === id);
-  if (!product) notFound();                           // pawa na gele 404 page dekhabe
+  const relatedRes = await fetch(`${API}/products/category/${p.category}`);
+  const relatedData = relatedRes.ok ? await relatedRes.json() : { products: [] };
+  const related = relatedData.products
+    .filter((r) => r.id !== p.id)
+    .slice(0, 4)
+    .map(toCard);
 
-  const related = products.filter((p) => p.id !== product.id).slice(0, 4);
-
-  return <ProductDetails key={product.id} product={product} related={related} />;
+  return <ProductDetails key={p.id} product={toDetail(p)} related={related} />;
 }
 
 export default function ProductPage({ params }) {
   return (
     <Suspense fallback={<p className="p-10 text-center">Loading...</p>}>
-      <ProductContent params={params} />
+      <Content params={params} />
     </Suspense>
   );
 }

@@ -357,6 +357,8 @@ export default function BlogPage() {
 
   // first page whenever a filter changes
   useEffect(() => {
+    // Starting the async request here also updates its loading state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load({ skip: 0, append: false });
     return () => abortRef.current?.abort();
   }, [load]);

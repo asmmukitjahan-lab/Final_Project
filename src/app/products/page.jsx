@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useCart } from "@/app/components/cartcontext";
-import { useWishlist } from "@/app/components/wishlistcontext";
 import Link from "next/link";
 import { Poppins } from "next/font/google";
+import { useCart } from "@/app/components/cart/cartcontext";
+import { useWishlist } from "@/app/components/wishlist/wishlistcontext";
+import { API, toCard } from "@/app/data/dummyjson";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
@@ -134,9 +135,9 @@ export function ShopCard({ product }) {
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
           </button>
-          <button
-            type="button"
-            aria-label="Quick view"
+          <Link
+            href={`/product/${product.id}`}
+            aria-label={`View ${product.name}`}
             className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-black transition hover:text-[#DB4444]"
           >
             <svg
@@ -152,10 +153,13 @@ export function ShopCard({ product }) {
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-          </button>
+          </Link>
         </div>
 
-        <div className="flex h-full w-full items-center justify-center">
+        <Link
+          href={`/product/${product.id}`}
+          className="flex h-full w-full items-center justify-center"
+        >
           <Image
             src={product.image}
             alt={product.name}
@@ -163,7 +167,7 @@ export function ShopCard({ product }) {
             height={180}
             className="h-[180px] w-[190px] object-contain"
           />
-        </div>
+        </Link>
 
         <button
           type="button"
@@ -175,7 +179,9 @@ export function ShopCard({ product }) {
       </div>
 
       <h3 className="mt-4 text-base font-medium leading-6 text-black">
-        {product.name}
+        <Link href={`/product/${product.id}`} className="hover:text-[#DB4444]">
+          {product.name}
+        </Link>
       </h3>
       <div className="mt-2 flex gap-3 text-base font-medium leading-6">
         <span className="text-[#DB4444]">${product.price}</span>
@@ -203,7 +209,7 @@ export function ShopCard({ product }) {
  *   onColorChange={(color) => {}}
  * />
  */
-export default function ShopProducts({
+function ShopProducts({
   products = defaultProducts,
   categories = defaultCategories,
   colors = defaultColors,
@@ -217,11 +223,15 @@ export default function ShopProducts({
   const [category, setCategory] = useState(null);
   const [color, setColor] = useState(null);
 
-  const pages = Math.max(1, Math.ceil(products.length / perPage));
-  const visible = products.slice((page - 1) * perPage, page * perPage);
+  const filteredProducts = category
+    ? products.filter((product) => product.category === category)
+    : products;
+  const pages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
+  const visible = filteredProducts.slice((page - 1) * perPage, page * perPage);
 
   const pickCategory = (c) => {
     setCategory(c);
+    setPage(1);
     onCategoryChange?.(c);
   };
   const pickColor = (c) => {
@@ -260,7 +270,7 @@ export default function ShopProducts({
                     category === c ? "text-[#DB4444]" : "text-black"
                   }`}
                 >
-                  {c}
+                  {c.replace(/-/g, " ")}
                 </button>
               </li>
             ))}
@@ -337,5 +347,85 @@ export default function ShopProducts({
         </div>
       </div>
     </section>
+  );
+}
+
+export default function ProductsPage() {
+  const [data, setData] = useState({
+    status: "loading",
+    products: [],
+    categories: [],
+  });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    Promise.all([
+      fetch(`${API}/products?limit=0`, { signal: controller.signal }),
+      fetch(`${API}/products/categories`, { signal: controller.signal }),
+    ])
+      .then(async ([productsRes, categoriesRes]) => {
+        if (!productsRes.ok) {
+          throw new Error(`Failed to load products: ${productsRes.status}`);
+        }
+        if (!categoriesRes.ok) {
+          throw new Error(`Failed to load categories: ${categoriesRes.status}`);
+        }
+
+        const [productsData, categoriesData] = await Promise.all([
+          productsRes.json(),
+          categoriesRes.json(),
+        ]);
+        if (!Array.isArray(productsData.products) || !Array.isArray(categoriesData)) {
+          throw new Error("The shop API returned an invalid response.");
+        }
+
+        setData({
+          status: "ready",
+          products: productsData.products.map(toCard),
+          categories: categoriesData.map((item) =>
+            typeof item === "string"
+              ? { slug: item, name: item.replace(/-/g, " ") }
+              : item
+          ),
+        });
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          setData((current) => ({ ...current, status: "error" }));
+        }
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  if (data.status === "loading") {
+    return <p className="py-24 text-center">Loading products...</p>;
+  }
+
+  if (data.status === "error") {
+    return (
+      <div className="py-24 text-center" role="alert">
+        <p>Could not load products. Please check your connection.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setData((current) => ({ ...current, status: "loading" }));
+            setReloadKey((key) => key + 1);
+          }}
+          className="mt-4 rounded bg-[#DB4444] px-6 py-2 text-white"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <ShopProducts
+      products={data.products}
+      categories={data.categories.map((category) => category.slug)}
+    />
   );
 }

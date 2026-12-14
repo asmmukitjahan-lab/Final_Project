@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Poppins } from "next/font/google";
-import { useCart } from "@/app/components/cartcontext";
+import { useCart } from "@/app/components/cart/cartcontext";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 

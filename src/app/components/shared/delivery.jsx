@@ -1,28 +1,33 @@
 import { Poppins } from "next/font/google";
+import Image from "next/image";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
-const iconProps = {
-  viewBox: "0 0 32 32",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.6,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-  className: "h-8 w-8",
-};
-
 const DeliveryIcon = () => (
-  <img src="/images/icon-delivery.png" alt="deliveryicon" />
+  <Image
+    src="/images/icon-delivery.png"
+    alt="Delivery"
+    width={32}
+    height={32}
+  />
 );
 
 const SupportIcon = () => (
-  <img src="/images/Icon-Customer service.png" alt="customer"/>
+  <Image
+    src="/images/Icon-Customer service.png"
+    alt="Customer service"
+    width={32}
+    height={32}
+  />
 );
 
 const ShieldIcon = () => (
-  <img src="/images/icon-secure.png" alt="secure" />
+  <Image
+    src="/images/icon-secure.png"
+    alt="Secure"
+    width={32}
+    height={32}
+  />
 );
 
 const defaultItems = [

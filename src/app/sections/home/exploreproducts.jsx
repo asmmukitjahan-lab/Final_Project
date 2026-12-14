@@ -1,51 +1,51 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import { useCart } from "@/app/components/cartcontext";
-import { useWishlist } from "@/app/components/wishlistcontext";
+import { useCart } from "@/app/components/cart/cartcontext";
+import { useWishlist } from "@/app/components/wishlist/wishlistcontext";
 import { Inter, Poppins } from "next/font/google";
-import Button from "@/app/components/commonbutton";
+import Button from "@/app/components/common/commonbutton";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"] });
 
-const defaultProducts = [
+const baseProducts = [
   {
-    id: 1,
-    name: "The north coat",
-    image: "/images/coat.png",
-    price: 260,
-    oldPrice: 360,
-    rating: 5,
-    reviews: 65,
+    name: "Breed Dry Dog Food",
+    image: "/images/dogfood.png",
+    price: 100,
+    rating: 3,
+    reviews: 35,
   },
   {
-    id: 2,
-    name: "Gucci duffle bag",
-    image: "/images/bag.png",
-    price: 960,
-    oldPrice: 1160,
-    rating: 4.5,
-    reviews: 65,
-  },
-  {
-    id: 3,
-    name: "RGB liquid CPU Cooler",
-    image: "/images/cooler.png",
-    price: 160,
-    oldPrice: 170,
-    rating: 4.5,
-    reviews: 65,
-  },
-  {
-    id: 4,
-    name: "Small BookSelf",
-    image: "/images/bookshelf.png",
+    name: "CANON EOS DSLR Camera",
+    image: "/images/camera.png",
     price: 360,
+    rating: 4,
+    reviews: 95,
+  },
+  {
+    name: "ASUS FHD Gaming Laptop",
+    image: "/images/laptop.png",
+    price: 700,
     rating: 5,
-    reviews: 65,
+    reviews: 325,
+  },
+  {
+    name: "Curology Product Set",
+    image: "/images/curology.png",
+    price: 500,
+    rating: 4,
+    reviews: 145,
   },
 ];
+
+// 8 items (2 rows of 4), same as the design
+const defaultProducts = [...baseProducts, ...baseProducts].map((p, i) => ({
+  ...p,
+  id: i + 1,
+}));
 
 function StarIcon({ className }) {
   return (
@@ -62,17 +62,17 @@ function StarIcon({ className }) {
 
 function Stars({ rating }) {
   return (
-    <div className="flex gap-[2px]" aria-label={`${rating} out of 5 stars`}>
+    <div className="flex gap-[3.5px]" aria-label={`${rating} out of 5 stars`}>
       {[0, 1, 2, 3, 4].map((i) => {
         const fill = Math.max(0, Math.min(1, rating - i));
         return (
-          <span key={i} className="relative inline-block h-[18px] w-[18px]">
+          <span key={i} className="relative inline-block h-4 w-4">
             <StarIcon className="absolute inset-0 h-full w-full text-[#BFBFBF]" />
             <span
               className="absolute inset-0 overflow-hidden"
               style={{ width: `${fill * 100}%` }}
             >
-              <StarIcon className="h-[18px] w-[18px] max-w-none text-[#FFAD33]" />
+              <StarIcon className="h-4 w-4 max-w-none text-[#FFAD33]" />
             </span>
           </span>
         );
@@ -81,27 +81,53 @@ function Stars({ rating }) {
   );
 }
 
+function ArrowButton({ direction, onClick }) {
+  const isLeft = direction === "left";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={isLeft ? "Previous" : "Next"}
+      className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#F5F5F5] transition hover:bg-black hover:text-white"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-6 w-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {isLeft ? (
+          <>
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </>
+        ) : (
+          <>
+            <path d="M5 12h14" />
+            <path d="M12 5l7 7-7 7" />
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
+
 /**
- * Reusable product card.
- * product: { id, name, image, price, oldPrice?, discount?, rating, reviews }
- * - `discount` (number) shows the red "-40%" badge
- * - `oldPrice` shows the struck-through price
+ * Single card: { id, name, image, price, rating, reviews }
  */
-export function ProductCard({ product }) {
+export function ExploreCard({ product }) {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const liked = isInWishlist(product.name);
 
   return (
-    <div className={`${poppins.className} w-[270px] shrink-0`}>
+    <div className="w-[270px] shrink-0">
       <div className="group relative h-[250px] w-[270px] overflow-hidden rounded bg-[#F5F5F5]">
-        {product.discount ? (
-          <span className="absolute left-3 top-3 rounded bg-[#DB4444] px-3 py-1 text-xs leading-[18px] text-[#FAFAFA]">
-            -{product.discount}%
-          </span>
-        ) : null}
-
-        <div className="absolute right-3 top-3 flex flex-col gap-2">
+        <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
           <button
             type="button"
             onClick={() => toggleWishlist(product)}
@@ -165,13 +191,10 @@ export function ProductCard({ product }) {
       <h3 className="mt-4 text-base font-medium leading-6 text-black">
         {product.name}
       </h3>
-      <div className="mt-2 flex gap-3 text-base font-medium leading-6">
-        <span className="text-[#DB4444]">${product.price}</span>
-        {product.oldPrice ? (
-          <span className="text-black/50 line-through">${product.oldPrice}</span>
-        ) : null}
-      </div>
-      <div className="mt-2 flex items-center gap-2.5">
+      <div className="mt-2 flex items-center gap-3">
+        <span className="text-base font-medium leading-6 text-[#DB4444]">
+          ${product.price}
+        </span>
         <Stars rating={product.rating} />
         <span className="text-sm font-semibold leading-[21px] text-black/50">
           ({product.reviews})
@@ -182,20 +205,30 @@ export function ProductCard({ product }) {
 }
 
 /**
- * Reusable products section.
- * <Products label="This Month" title="Best Selling Products" products={[...]} viewAllHref="/products" />
+ * <ExploreProducts
+ *   label="Our Products"
+ *   title="Explore Our Products"
+ *   products={[...]}
+ *   pageSize={8}
+ *   viewAllHref="/products"
+ * />
  */
-export default function Products({
-  label = "This Month",
-  title = "Best Selling Products",
+export default function ExploreProducts({
+  label = "Our Products",
+  title = "Explore Our Products",
   products = defaultProducts,
+  pageSize = 8,
   showViewAll = true,
   viewAllHref = "/products",
-  viewAllText = "View All",
+  viewAllText = "View All Products",
 }) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(products.length / pageSize));
+  const visible = products.slice(page * pageSize, page * pageSize + pageSize);
+
   return (
     <section
-      className={`${poppins.className} mt-20 mb-[140px] mx-auto w-full max-w-[1170px] bg-white text-black`}
+      className={`${poppins.className} mt-[70px] mb-[140px] mx-auto w-full max-w-[1170px] bg-white text-black`}
     >
       {/* Label */}
       <div className="flex items-center gap-4">
@@ -205,22 +238,38 @@ export default function Products({
         </span>
       </div>
 
-      {/* Title + View All */}
-      <div className="mt-3 flex items-start justify-between">
+      {/* Title + arrows */}
+      <div className="mt-5 flex items-center justify-between">
         <h2
-          className={`${inter.className} mt-2 text-4xl font-semibold leading-[48px] tracking-[0.04em]`}
+          className={`${inter.className} text-4xl font-semibold leading-[48px] tracking-[0.04em]`}
         >
           {title}
         </h2>
-        {showViewAll && <Button href={viewAllHref}>{viewAllText}</Button>}
+        <div className="flex gap-2">
+          <ArrowButton
+            direction="left"
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+          />
+          <ArrowButton
+            direction="right"
+            onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
+          />
+        </div>
       </div>
 
-      {/* Products */}
+      {/* Products grid */}
       <div className="mt-[60px] grid grid-cols-[repeat(auto-fill,270px)] gap-x-[30px] gap-y-[60px]">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+        {visible.map((product) => (
+          <ExploreCard key={product.id} product={product} />
         ))}
       </div>
+
+      {/* View all */}
+      {showViewAll && (
+        <div className="mt-[60px] flex justify-center">
+          <Button href={viewAllHref}>{viewAllText}</Button>
+        </div>
+      )}
     </section>
   );
 }

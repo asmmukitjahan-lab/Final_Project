@@ -4,8 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Inter, Poppins } from "next/font/google";
-import { useCart } from "@/app/components/cartcontext";
-import Button from "../components/commonbutton";
+import { useCart } from "@/app/components/cart/cartcontext";
+import Button from "../components/common/commonbutton";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"] });
