@@ -47,37 +47,34 @@ const defaultItems = [
     id: 3,
     Icon: ShieldIcon,
     title: "MONEY BACK GUARANTEE",
-    description: "We reurn money within 30 days",
+    description: "We return money within 30 days",
   },
 ];
 
-/**
- * <Delivery items={[{ id, Icon, title, description }]} />
- * Icon is a React component (any 32px white icon).
- */
 export default function Delivery({ items = defaultItems }) {
   return (
     <section
-      className={`${poppins.className} mt-[140px] mb-[140px] bg-white text-black `}
+      className={`${poppins.className} my-16 bg-white text-black lg:my-[140px]`}
     >
       <div className="container">
-      <div className="mx-auto flex w-full max-w-[945px] flex-col items-center gap-12 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-        {items.map(({ id, Icon, title, description }) => (
-        <div key={id} className="flex flex-col items-center text-center">
-          {/* Icon: grey ring + black circle */}
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#C1C1C1]">
-            <div className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-black text-[#FAFAFA]">
-              <Icon />
-            </div>
-          </div>
+        <div className="mx-auto flex w-full max-w-[945px] flex-col items-center gap-10 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          {items.map(({ id, Icon, title, description }) => (
+            <div key={id} className="flex flex-col items-center text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#C1C1C1]">
+                <div className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-black text-[#FAFAFA]">
+                  <Icon />
+                </div>
+              </div>
 
-          <h3 className="mt-6 text-xl font-semibold uppercase leading-7">
-            {title}
-          </h3>
-          <p className="mt-2 text-sm leading-[21px]">{description}</p>
+              <h3 className="mt-5 text-lg font-semibold uppercase leading-7 sm:mt-6 sm:text-xl">
+                {title}
+              </h3>
+              <p className="mt-2 text-sm leading-[21px] text-black/80">
+                {description}
+              </p>
+            </div>
+          ))}
         </div>
-      ))}
-      </div>
       </div>
     </section>
   );

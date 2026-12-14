@@ -51,8 +51,8 @@ const MoneyBagIcon = () => (
 );
 
 const defaultItems = [
-  { id: 1, Icon: StoreIcon, value: "10.5k", label: "Sallers active our site" },
-  { id: 2, Icon: DollarIcon, value: "33k", label: "Mopnthly Produduct Sale" },
+  { id: 1, Icon: StoreIcon, value: "10.5k", label: "Sellers active on our site" },
+  { id: 2, Icon: DollarIcon, value: "33k", label: "Monthly Product Sale" },
   {
     id: 3,
     Icon: BagIcon,
@@ -63,22 +63,16 @@ const defaultItems = [
     id: 4,
     Icon: MoneyBagIcon,
     value: "25k",
-    label: "Anual gross sale in our site",
+    label: "Annual gross sale in our site",
   },
 ];
 
-/**
- * <Stats
- *   items={[{ id, Icon, value, label }]}
- *   defaultActive={2}      // which card is red when nothing is hovered
- * />
- */
-export default function Stats({ items = defaultItems, defaultActive = 0 }) {
-  const [active, setActive] = useState();
+export default function Stats({ items = defaultItems, defaultActive = 2 }) {
+  const [active, setActive] = useState(defaultActive);
 
   return (
     <section
-      className={`${poppins.className} mt-[140px] mx-auto grid w-full max-w-[1170px] grid-cols-[repeat(auto-fit,270px)] justify-center gap-[30px] bg-white px-4 py-[10px] xl:px-0`}
+      className={`${poppins.className} mt-14 grid w-full grid-cols-1 gap-5 bg-white sm:grid-cols-2 lg:mt-[120px] lg:grid-cols-4 lg:gap-[30px]`}
     >
       {items.map(({ id, Icon, value, label }) => {
         const isActive = active === id;
@@ -87,14 +81,13 @@ export default function Stats({ items = defaultItems, defaultActive = 0 }) {
           <div
             key={id}
             onMouseEnter={() => setActive(id)}
-            onMouseLeave={() => setActive(defaultActive)}
-            className={`flex h-[230px] w-[270px] flex-col items-center rounded border p-[30px] transition-colors duration-200 ${
+            onClick={() => setActive(id)}
+            className={`flex min-h-[210px] w-full flex-col items-center justify-center rounded border p-6 transition-colors duration-200 sm:min-h-[230px] ${
               isActive
-                ? "border-[#DB4444] bg-[#DB4444] text-[#FAFAFA] shadow-[0px_2px_30px_0px_rgba(0,0,0,0.25)]"
+                ? "border-[#DB4444] bg-[#DB4444] text-[#FAFAFA] shadow-[0px_2px_30px_0px_rgba(0,0,0,0.2)]"
                 : "border-black/30 bg-white text-black"
             }`}
           >
-            {/* Icon: outer ring + inner circle */}
             <div
               className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
                 isActive ? "bg-white/40" : "bg-[#C1C1C1]"
@@ -110,11 +103,13 @@ export default function Stats({ items = defaultItems, defaultActive = 0 }) {
             </div>
 
             <p
-              className={`${inter.className} mt-6 text-[32px] font-bold leading-[30px] tracking-[0.04em]`}
+              className={`${inter.className} mt-5 text-[28px] font-bold leading-[30px] tracking-[0.04em] sm:mt-6 sm:text-[32px]`}
             >
               {value}
             </p>
-            <p className="mt-3 text-center text-base leading-6">{label}</p>
+            <p className="mt-2 text-center text-sm leading-6 sm:mt-3 sm:text-base">
+              {label}
+            </p>
           </div>
         );
       })}

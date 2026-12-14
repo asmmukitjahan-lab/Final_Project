@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Poppins } from "next/font/google";
+import { useAuth } from "@/app/components/auth/authcontext";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500"] });
 
@@ -13,7 +14,7 @@ const iconProps = {
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": true,
-  className: "h-6 w-6 shrink-0",
+  className: "h-5 w-5 shrink-0",
 };
 
 const UserIcon = () => (
@@ -59,51 +60,76 @@ const defaultItems = [
   { id: 4, label: "My Reviews", href: "/reviews", Icon: ReviewIcon },
 ];
 
-/**
- * <AccountDrop onLogout={() => {...}} className="absolute right-0 top-full mt-2" />
- * Position it from the parent with `className`.
- */
 export default function AccountDrop({
   items = defaultItems,
   onLogout,
+  onClose,
   className = "",
 }) {
+  const { user } = useAuth();
+
   return (
     <div
       role="menu"
-      className={`${poppins.className} h-[208px] w-[224px] overflow-hidden rounded pl-[21px] pt-[18px] text-[#FAFAFA] backdrop-blur-[75px] ${className}`}
+      className={`${poppins.className} w-[230px] overflow-hidden rounded px-5 py-4 text-[#FAFAFA] shadow-xl backdrop-blur-[75px] ${className}`}
       style={{
         backgroundImage:
           "radial-gradient(circle at 0% 100%, rgba(125, 82, 135, 0.6) 0%, rgba(125, 82, 135, 0) 65%), linear-gradient(160deg, #4d4d4d 0%, #1c1c1c 65%, #000000 100%)",
       }}
     >
-      <ul className="flex flex-col gap-[5px]">
-        {items.map(({ id, label, href, Icon }, index) => (
+      {user ? (
+        <div className="mb-2 border-b border-white/15 pb-2">
+          <p className="truncate text-xs font-medium text-white">
+            {`${user.firstName || ""} ${user.lastName || ""}`.trim() ||
+              user.username}
+          </p>
+          <p className="truncate text-[11px] text-white/60">{user.email}</p>
+        </div>
+      ) : null}
+
+      <ul className="flex flex-col gap-1.5">
+        {items.map(({ id, label, href, Icon }) => (
           <li key={id} role="none">
             <Link
               href={href}
               role="menuitem"
-              className={`flex h-8 items-center text-sm leading-[21px] transition-opacity hover:opacity-70 ${
-                index === 0 ? "mb-1 ml-[3px] gap-5" : "gap-[15px]"
-              }`}
+              onClick={onClose}
+              className="flex h-8 items-center gap-3.5 text-sm leading-[21px] transition-opacity hover:opacity-75"
             >
               <Icon />
-              {label}
+              <span>{label}</span>
             </Link>
           </li>
         ))}
 
-        <li role="none">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={onLogout}
-            className="flex h-8 items-center gap-[15px] text-sm leading-[21px] cursor-pointer transition-opacity hover:opacity-70"
-          >
-            <LogoutIcon />
-            Logout
-          </button>
-        </li>
+        {user ? (
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onLogout?.();
+                onClose?.();
+              }}
+              className="flex h-8 w-full cursor-pointer items-center gap-3.5 text-sm leading-[21px] transition-opacity hover:opacity-75"
+            >
+              <LogoutIcon />
+              <span>Logout</span>
+            </button>
+          </li>
+        ) : (
+          <li role="none">
+            <Link
+              href="/login"
+              role="menuitem"
+              onClick={onClose}
+              className="flex h-8 items-center gap-3.5 text-sm leading-[21px] text-[#00FF66] transition-opacity hover:opacity-80"
+            >
+              <LogoutIcon />
+              <span>Log In</span>
+            </Link>
+          </li>
+        )}
       </ul>
     </div>
   );

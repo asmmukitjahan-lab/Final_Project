@@ -15,9 +15,6 @@ const STORAGE_KEY = "wishlist";
 /**
  * Wrap your app once (in layout.js), next to <CartProvider>:
  *   <WishlistProvider> ... </WishlistProvider>
- *
- * Then, anywhere:
- *   const { items, toggleWishlist, isInWishlist, removeFromWishlist, totalCount } = useWishlist();
  */
 export function WishlistProvider({ children }) {
   const [items, setItems] = useState([]);
@@ -27,7 +24,6 @@ export function WishlistProvider({ children }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      // Restore after hydration to keep the server and initial client render consistent.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setItems(JSON.parse(saved));
     } catch {
@@ -57,11 +53,16 @@ export function WishlistProvider({ children }) {
         ...list,
         {
           id,
+          productId: product.productId ?? product.id,
           name: product.name,
           image: product.image,
           price: product.price,
           oldPrice: product.oldPrice,
           discount: product.discount,
+          rating: product.rating,
+          reviews: product.reviews,
+          category: product.category,
+          description: product.description,
         },
       ];
     });
@@ -75,7 +76,7 @@ export function WishlistProvider({ children }) {
   const clearWishlist = useCallback(() => setItems([]), []);
 
   const isInWishlist = useCallback(
-    (name) => items.some((i) => i.id === name),
+    (name) => items.some((i) => i.id === name || i.name === name),
     [items]
   );
 

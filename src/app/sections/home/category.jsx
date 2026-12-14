@@ -7,10 +7,7 @@ import { Inter, Poppins } from "next/font/google";
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"] });
 
-// Fake API (no key needed). Returns: [{ slug, name, url }, ...]
 const API_URL = "https://dummyjson.com/products/categories";
-
-/* ---------- icons (the API gives no icons, so we match by slug) ---------- */
 
 const iconProps = {
   viewBox: "0 0 56 56",
@@ -20,7 +17,7 @@ const iconProps = {
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": true,
-  className: "h-14 w-14",
+  className: "h-10 w-10 sm:h-14 sm:w-14",
 };
 
 const PhoneIcon = () => (
@@ -140,9 +137,6 @@ const iconBySlug = {
   groceries: BasketIcon,
 };
 
-/* ---------- helpers ---------- */
-
-// The API may return strings OR { slug, name } objects — handle both.
 function normalize(item) {
   if (typeof item === "string") {
     return { slug: item, name: item.replace(/-/g, " ") };
@@ -157,11 +151,11 @@ function ArrowButton({ direction, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={isLeft ? "Previous" : "Next"}
-      className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#F5F5F5] transition hover:bg-black hover:text-white"
+      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] transition hover:bg-black hover:text-white sm:h-[46px] sm:w-[46px]"
     >
       <svg
         viewBox="0 0 24 24"
-        className="h-6 w-6"
+        className="h-5 w-5 sm:h-6 sm:w-6"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
@@ -185,15 +179,6 @@ function ArrowButton({ direction, onClick }) {
   );
 }
 
-/**
- * <Category
- *   apiUrl="https://dummyjson.com/products/categories"
- *   limit={12}                         // optional: show only the first 12
- *   defaultActive="smartphones"        // optional: slug highlighted at first
- *   onSelect={(category) => {}}        // { slug, name }
- *   basePath="/category"               // card click opens /category/<slug>
- * />
- */
 export default function Category({
   apiUrl = API_URL,
   limit,
@@ -202,12 +187,11 @@ export default function Category({
   basePath = "/category",
 }) {
   const [categories, setCategories] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [status, setStatus] = useState("loading");
   const [reloadKey, setReloadKey] = useState(0);
   const [active, setActive] = useState(defaultActive);
   const trackRef = useRef(null);
 
-  // Load categories from the fake API
   useEffect(() => {
     const controller = new AbortController();
 
@@ -230,7 +214,7 @@ export default function Category({
   const shown = limit ? categories.slice(0, limit) : categories;
 
   const scroll = (dir) =>
-    trackRef.current?.scrollBy({ left: dir * 200, behavior: "smooth" });
+    trackRef.current?.scrollBy({ left: dir * 220, behavior: "smooth" });
 
   const select = (category) => {
     setActive(category.slug);
@@ -238,89 +222,86 @@ export default function Category({
   };
 
   return (
-    <section
-      className={`${poppins.className} mt-10 mb-10 mx-auto w-full max-w-[1170px] bg-white px-4 text-black xl:px-0`}
-    >
-      {/* Label */}
-      <div className="flex items-center gap-4">
-        <span className="h-10 w-5 rounded bg-[#DB4444]" />
-        <span className="text-base font-semibold leading-5 text-[#DB4444]">
-          Categories
-        </span>
-      </div>
-
-      {/* Title + arrows */}
-      <div className="mt-5 flex items-center justify-between">
-        <h2
-          className={`${inter.className} text-4xl font-semibold leading-[48px] tracking-[0.04em]`}
-        >
-          Browse By Category
-        </h2>
-        <div className="flex gap-2">
-          <ArrowButton direction="left" onClick={() => scroll(-1)} />
-          <ArrowButton direction="right" onClick={() => scroll(1)} />
+    <section className={`${poppins.className} bg-white text-black`}>
+      <div className="container border-b border-black/20 pb-12 pt-12 lg:pb-[70px] lg:pt-20">
+        {/* Label */}
+        <div className="flex items-center gap-4">
+          <span className="h-9 w-4 rounded bg-[#DB4444] sm:h-10 sm:w-5" />
+          <span className="text-sm font-semibold leading-5 text-[#DB4444] sm:text-base">
+            Categories
+          </span>
         </div>
-      </div>
 
-      {/* Cards */}
-      <div
-        ref={trackRef}
-        className="mt-[60px] flex gap-[30px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {/* Loading skeleton */}
-        {status === "loading" &&
-          Array.from({ length: 6 }, (_, i) => (
-            <div
-              key={i}
-              className="h-[145px] w-[170px] shrink-0 animate-pulse rounded bg-[#F5F5F5]"
-              aria-hidden="true"
-            />
-          ))}
-
-        {/* Error */}
-        {status === "error" && (
-          <div className="flex h-[145px] w-full flex-col items-center justify-center gap-3 rounded border border-black/30 text-center">
-            <p className="text-base leading-6">
-              Could not load categories. Please check your internet.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setStatus("loading");
-                setReloadKey((k) => k + 1);
-              }}
-              className="rounded bg-[#DB4444] px-6 py-2 text-base font-medium text-[#FAFAFA] transition-colors hover:bg-[#E07575]"
-            >
-              Try again
-            </button>
+        {/* Title + arrows */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <h2
+            className={`${inter.className} text-2xl font-semibold leading-tight tracking-[0.04em] sm:text-4xl sm:leading-[48px]`}
+          >
+            Browse By Category
+          </h2>
+          <div className="flex gap-2">
+            <ArrowButton direction="left" onClick={() => scroll(-1)} />
+            <ArrowButton direction="right" onClick={() => scroll(1)} />
           </div>
-        )}
+        </div>
 
-        {/* Real cards */}
-        {status === "ready" &&
-          shown.map((category) => {
-            const Icon = iconBySlug[category.slug] ?? TagIcon;
-            const isActive = active === category.slug;
+        {/* Cards */}
+        <div
+          ref={trackRef}
+          className="mt-8 flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-[60px] sm:gap-[30px]"
+        >
+          {status === "loading" &&
+            Array.from({ length: 6 }, (_, i) => (
+              <div
+                key={i}
+                className="h-[125px] w-[140px] shrink-0 animate-pulse rounded bg-[#F5F5F5] sm:h-[145px] sm:w-[170px]"
+                aria-hidden="true"
+              />
+            ))}
 
-            return (
-              <Link
-                key={category.slug}
-                href={`${basePath}/${category.slug}`}
-                onClick={() => select(category)}
-                aria-current={isActive ? "true" : undefined}
-                className={`flex h-[145px] w-[170px] shrink-0 flex-col items-center justify-center gap-4 rounded border px-3 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DB4444] ${
-                  isActive
-                    ? "border-[#DB4444] bg-[#DB4444] text-[#FAFAFA]"
-                    : "border-black/30 bg-transparent text-black hover:border-[#DB4444] hover:bg-[#DB4444] hover:text-[#FAFAFA]"
-                }`}
+          {status === "error" && (
+            <div className="flex h-[145px] w-full flex-col items-center justify-center gap-3 rounded border border-black/30 p-4 text-center">
+              <p className="text-sm leading-6 sm:text-base">
+                Could not load categories. Please check your internet.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatus("loading");
+                  setReloadKey((k) => k + 1);
+                }}
+                className="rounded bg-[#DB4444] px-6 py-2 text-sm font-medium text-[#FAFAFA] transition-colors hover:bg-[#E07575]"
               >
-                <Icon />
-                <span className="line-clamp-2 text-center text-base capitalize leading-6">
-                  {category.name}
-                </span>
-              </Link>
-            );
-          })}
+                Try again
+              </button>
+            </div>
+          )}
+
+          {status === "ready" &&
+            shown.map((category) => {
+              const Icon = iconBySlug[category.slug] ?? TagIcon;
+              const isActive = active === category.slug;
+
+              return (
+                <Link
+                  key={category.slug}
+                  href={`${basePath}/${category.slug}`}
+                  onClick={() => select(category)}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`flex h-[125px] w-[140px] shrink-0 flex-col items-center justify-center gap-3 rounded border px-3 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DB4444] sm:h-[145px] sm:w-[170px] sm:gap-4 ${
+                    isActive
+                      ? "border-[#DB4444] bg-[#DB4444] text-[#FAFAFA]"
+                      : "border-black/30 bg-transparent text-black hover:border-[#DB4444] hover:bg-[#DB4444] hover:text-[#FAFAFA]"
+                  }`}
+                >
+                  <Icon />
+                  <span className="line-clamp-2 text-center text-sm capitalize leading-5 sm:text-base sm:leading-6">
+                    {category.name}
+                  </span>
+                </Link>
+              );
+            })}
+        </div>
       </div>
     </section>
   );

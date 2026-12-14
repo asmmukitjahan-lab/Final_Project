@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Poppins } from "next/font/google";
+import { useToast } from "@/app/components/common/toastcontext";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
-const cardShadow = "shadow-[0px_1px_13px_0px_rgba(0,0,0,0.05)]";
+const cardShadow = "shadow-[0px_1px_13px_0px_rgba(0,0,0,0.06)]";
 
 const iconProps = {
   viewBox: "0 0 24 24",
@@ -47,7 +48,6 @@ function IconTitle({ Icon, children }) {
   );
 }
 
-/** Input with a custom placeholder so the red "*" can be coloured */
 function RequiredInput({ name, label, type = "text", value, onChange }) {
   return (
     <div className="relative">
@@ -58,10 +58,10 @@ function RequiredInput({ name, label, type = "text", value, onChange }) {
         onChange={onChange}
         required
         aria-label={label}
-        className="h-[50px] w-full rounded bg-[#F5F5F5] px-4 text-base leading-6 text-black outline-none focus:ring-1 focus:ring-[#DB4444]"
+        className="h-[50px] w-full rounded bg-[#F5F5F5] px-4 text-sm leading-6 text-black outline-none focus:ring-1 focus:ring-[#DB4444] sm:text-base"
       />
       {!value && (
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base leading-6 text-black/50">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm leading-6 text-black/50 sm:text-base">
           {label} <span className="text-[#DB4444]">*</span>
         </span>
       )}
@@ -71,32 +71,31 @@ function RequiredInput({ name, label, type = "text", value, onChange }) {
 
 const initialForm = { name: "", email: "", phone: "", message: "" };
 
-/**
- * <Contact
- *   phone="+8801611112222"
- *   emails={["customer@exclusive.com", "support@exclusive.com"]}
- *   onSubmit={({ name, email, phone, message }) => {...}}
- * />
- */
 export default function Contact({
   phone = "+8801611112222",
   emails = ["customer@exclusive.com", "support@exclusive.com"],
   onSubmit,
 }) {
   const [form, setForm] = useState(initialForm);
+  const [sent, setSent] = useState(false);
+  const { showToast } = useToast();
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
+    setSent(false);
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit?.(form);
     setForm(initialForm);
+    setSent(true);
+    showToast("Message sent! We will respond within 24 hours.");
   };
 
   return (
     <section
-      className={`${poppins.className} mt-20 mb-[140px] mx-auto w-full max-w-[1170px] bg-white px-4 pb-20 pt-10 text-black xl:px-0`}
+      className={`${poppins.className} bg-white pb-20 pt-8 text-black sm:pt-12 lg:pb-[140px] lg:pt-20`}
     >
       <div className="container">
         {/* Breadcrumb */}
@@ -114,28 +113,36 @@ export default function Contact({
           <span className="text-black">Contact</span>
         </nav>
 
-        <div className="mt-20 flex flex-col gap-[30px] lg:flex-row">
+        <div className="mt-10 flex flex-col gap-8 lg:mt-20 lg:flex-row lg:gap-[30px]">
           {/* Info card */}
           <div
-            className={`${cardShadow} w-full rounded bg-white px-[34px] py-10 lg:h-[457px] lg:w-[340px] lg:shrink-0`}
+            className={`${cardShadow} w-full rounded bg-white p-6 sm:px-[34px] sm:py-10 lg:w-[340px] lg:shrink-0`}
           >
             <IconTitle Icon={PhoneIcon}>Call To Us</IconTitle>
-            <p className="mt-6 text-sm leading-[21px]">
+            <p className="mt-5 text-sm leading-[21px]">
               We are available 24/7, 7 days a week.
             </p>
-            <p className="mt-4 text-sm leading-[21px]">Phone: {phone}</p>
+            <p className="mt-3 text-sm leading-[21px]">
+              Phone:{" "}
+              <a href={`tel:${phone}`} className="hover:underline">
+                {phone}
+              </a>
+            </p>
 
-            <hr className="mt-8 border-0 border-t border-black/40" />
+            <hr className="mt-7 border-0 border-t border-black/30" />
 
-            <div className="mt-8">
-              <IconTitle Icon={MailIcon}>Write To US</IconTitle>
+            <div className="mt-7">
+              <IconTitle Icon={MailIcon}>Write To Us</IconTitle>
             </div>
-            <p className="mt-6 text-sm leading-[21px]">
+            <p className="mt-5 text-sm leading-[21px]">
               Fill out our form and we will contact you within 24 hours.
             </p>
             {emails.map((email) => (
-              <p key={email} className="mt-4 text-sm leading-[21px]">
-                Emails: {email}
+              <p key={email} className="mt-3 text-sm leading-[21px]">
+                Emails:{" "}
+                <a href={`mailto:${email}`} className="hover:underline">
+                  {email}
+                </a>
               </p>
             ))}
           </div>
@@ -143,7 +150,7 @@ export default function Contact({
           {/* Message form */}
           <form
             onSubmit={handleSubmit}
-            className={`${cardShadow} w-full rounded bg-white px-8 pb-10 pt-10 lg:h-[457px] lg:w-[800px]`}
+            className={`${cardShadow} w-full rounded bg-white p-6 sm:p-8 lg:flex-1 lg:p-10`}
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <RequiredInput
@@ -172,17 +179,26 @@ export default function Contact({
               name="message"
               value={form.message}
               onChange={handleChange}
-              placeholder="Your Massage"
+              required
+              placeholder="Your Message"
               aria-label="Your Message"
-              className="mt-8 h-[207px] w-full resize-none rounded bg-[#F5F5F5] px-4 pt-3.5 text-base leading-6 text-black outline-none placeholder:text-black/50 focus:ring-1 focus:ring-[#DB4444]"
+              className="mt-6 h-[180px] w-full resize-none rounded bg-[#F5F5F5] p-4 text-sm leading-6 text-black outline-none placeholder:text-black/50 focus:ring-1 focus:ring-[#DB4444] sm:mt-8 sm:h-[207px] sm:text-base"
             />
 
-            <div className="mt-8 flex justify-end">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 sm:mt-8">
+              {sent ? (
+                <p className="text-sm font-medium text-[#00AA44]">
+                  ✓ Your message has been sent successfully.
+                </p>
+              ) : (
+                <span />
+              )}
+
               <button
                 type="submit"
-                className="flex h-14 items-center justify-center rounded bg-[#DB4444] px-12 text-base font-medium leading-6 text-[#FAFAFA] transition-colors hover:bg-[#E07575] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DB4444]"
+                className="flex h-12 w-full cursor-pointer items-center justify-center rounded bg-[#DB4444] px-10 text-sm font-medium leading-6 text-[#FAFAFA] transition-colors hover:bg-[#E07575] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DB4444] sm:h-14 sm:w-auto sm:px-12 sm:text-base"
               >
-                Send Massage
+                Send Message
               </button>
             </div>
           </form>

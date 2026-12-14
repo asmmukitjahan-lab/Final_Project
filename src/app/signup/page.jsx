@@ -3,13 +3,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Inter, Poppins } from "next/font/google";
+import { useAuth } from "@/app/components/auth/authcontext";
+import { useToast } from "@/app/components/common/toastcontext";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"] });
 
 const inputBase =
-  "h-[33px] w-full border-0 border-b bg-transparent pb-2 text-base leading-6 text-black outline-none transition-colors focus:border-b-black";
+  "h-10 w-full border-0 border-b bg-transparent pb-2 text-base leading-6 text-black outline-none transition-colors focus:border-b-black";
 
 function GoogleIcon() {
   return (
@@ -34,121 +37,154 @@ function GoogleIcon() {
   );
 }
 
-/**
- * <Signup
- *   image="/images/signup.png"
- *   onSubmit={({ name, email, password }) => {...}}
- *   onGoogleSignup={() => {...}}
- *   loginHref="/login"
- * />
- */
 export default function Signup({
   image = "/images/signup.png",
   onSubmit,
   onGoogleSignup,
   loginHref = "/login",
 }) {
+  const router = useRouter();
+  const { signup, loginWithGoogleDemo } = useAuth();
+  const { showToast } = useToast();
+
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
+    setError("");
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit?.(form);
+    if (onSubmit) {
+      onSubmit(form);
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const user = await signup(form);
+      showToast(`Account created! Welcome, ${user.firstName}!`);
+      router.push("/account");
+    } catch (err) {
+      setError(err.message || "Could not create account.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogle = () => {
+    if (onGoogleSignup) {
+      onGoogleSignup();
+      return;
+    }
+    const user = loginWithGoogleDemo();
+    showToast(`Signed in as ${user.firstName} ${user.lastName}!`);
+    router.push("/account");
   };
 
   return (
-    <main className={`${poppins.className} mt-15 mb-[140px] mx-auto flex w-full h-[781px] bg-white text-black lg:min-h-screen`}>
-      
-        {/* Left image */}
-        <div className="relative hidden min-w-[805px] min-h-[781px] shrink-0 lg:block">
-          <Image
-            src={image}
-            alt="Shopping cart, phone and shopping bags"
-            fill
-            priority
-            sizes="805px"
-            className="rounded-r object-cover"
-          />
-        </div>
+    <section
+      className={`${poppins.className} flex w-full bg-white py-10 text-black lg:min-h-[781px] lg:py-16`}
+    >
+      {/* Left image */}
+      <div className="relative hidden w-1/2 max-w-[805px] shrink-0 lg:block">
+        <Image
+          src={image}
+          alt="Shopping cart, phone and shopping bags"
+          fill
+          priority
+          sizes="805px"
+          className="rounded-r object-cover"
+        />
+      </div>
 
-        {/* Right form */}
-        <div className="flex flex-1 items-center justify-center px-6 py-12 lg:justify-start lg:pl-[129px] lg:pr-0">
-          <div className="w-full max-w-[370px]">
-            <h1
-              className={`${inter.className} text-4xl font-medium leading-[30px] tracking-[0.04em]`}
-            >
-              Create an account
-            </h1>
-            <p className="mt-6 text-base leading-6">Enter your details below</p>
+      {/* Right form */}
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:justify-start lg:pl-16 xl:pl-[129px]">
+        <div className="w-full max-w-[370px]">
+          <h1
+            className={`${inter.className} text-2xl font-medium leading-tight tracking-[0.04em] sm:text-4xl sm:leading-[38px]`}
+          >
+            Create an account
+          </h1>
+          <p className="mt-4 text-sm leading-6 sm:mt-6 sm:text-base">
+            Enter your details below
+          </p>
 
-            <form onSubmit={handleSubmit} className="mt-12" noValidate={false}>
-              <div className="space-y-[39px]">
-                <input
-                  type="text"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Name"
-                  autoComplete="name"
-                  required
-                  aria-label="Name"
-                  className={`${inputBase} border-b-black/10 placeholder:text-black/20`}
-                />
-                <input
-                  type="text"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="Email or Phone Number"
-                  autoComplete="username"
-                  required
-                  aria-label="Email or Phone Number"
-                  className={`${inputBase} border-b-black/40 placeholder:text-black/40`}
-                />
-                <input
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Password"
-                  autoComplete="new-password"
-                  required
-                  aria-label="Password"
-                  className={`${inputBase} border-b-black/40 placeholder:text-black/40`}
-                />
-              </div>
+          <form onSubmit={handleSubmit} className="mt-8 sm:mt-12">
+            <div className="space-y-8 sm:space-y-[39px]">
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Name"
+                autoComplete="name"
+                required
+                aria-label="Name"
+                className={`${inputBase} border-b-black/40 placeholder:text-black/40`}
+              />
+              <input
+                type="text"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="Email or Phone Number"
+                autoComplete="username"
+                required
+                aria-label="Email or Phone Number"
+                className={`${inputBase} border-b-black/40 placeholder:text-black/40`}
+              />
+              <input
+                type="password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Password"
+                autoComplete="new-password"
+                required
+                aria-label="Password"
+                className={`${inputBase} border-b-black/40 placeholder:text-black/40`}
+              />
+            </div>
 
-              <button
-                type="submit"
-                className="mt-10 flex h-14 w-full items-center justify-center rounded bg-[#DB4444] text-base font-medium leading-6 text-[#FAFAFA] transition-colors hover:bg-[#E07575] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DB4444]"
-              >
-                Create Account
-              </button>
-            </form>
+            {error && (
+              <p role="alert" className="mt-4 text-sm text-[#DB4444]">
+                {error}
+              </p>
+            )}
 
             <button
-              type="button"
-              onClick={onGoogleSignup}
-              className="mt-4 flex h-14 w-full items-center justify-center gap-4 rounded border border-black/40 bg-white text-base leading-6 text-black transition-colors hover:bg-[#F5F5F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+              type="submit"
+              disabled={loading}
+              className="mt-8 flex h-12 w-full cursor-pointer items-center justify-center rounded bg-[#DB4444] text-sm font-medium leading-6 text-[#FAFAFA] transition-colors hover:bg-[#E07575] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DB4444] disabled:opacity-60 sm:mt-10 sm:h-14 sm:text-base"
             >
-              <GoogleIcon />
-              Sign up with Google
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
+          </form>
 
-            <p className="mt-[34px] flex items-center justify-center gap-4 text-base leading-6 text-black/70">
-              <span>Already have account?</span>
-              <Link
-                href={loginHref}
-                className="border-b border-black/50 pb-1 text-black/80 transition-colors hover:border-[#DB4444] hover:text-[#DB4444]"
-              >
-                Log in
-              </Link>
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            className="mt-4 flex h-12 w-full cursor-pointer items-center justify-center gap-4 rounded border border-black/40 bg-white text-sm leading-6 text-black transition-colors hover:bg-[#F5F5F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:h-14 sm:text-base"
+          >
+            <GoogleIcon />
+            Sign up with Google
+          </button>
+
+          <p className="mt-8 flex items-center justify-center gap-4 text-sm leading-6 text-black/70 sm:text-base">
+            <span>Already have account?</span>
+            <Link
+              href={loginHref}
+              className="border-b border-black/50 pb-1 text-black/80 transition-colors hover:border-[#DB4444] hover:text-[#DB4444]"
+            >
+              Log in
+            </Link>
+          </p>
         </div>
-      
-    </main>
+      </div>
+    </section>
   );
 }

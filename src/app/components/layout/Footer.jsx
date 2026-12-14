@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useToast } from "@/app/components/common/toastcontext";
 
-/* ---------- Placeholder QR code (replace with your real QR image if you have one) ---------- */
+/* ---------- Placeholder QR code ---------- */
 const QR_SIZE = 29;
 
 const buildQrPath = () => {
@@ -21,7 +22,6 @@ const buildQrPath = () => {
   ];
 
   const isDark = (x, y) => {
-    // Finder patterns + their white separators
     for (const [ox, oy] of finderOrigins) {
       const i = x - ox;
       const j = y - oy;
@@ -36,7 +36,6 @@ const buildQrPath = () => {
         );
       }
     }
-    // Alignment pattern
     const ax = x - (QR_SIZE - 9);
     const ay = y - (QR_SIZE - 9);
     if (ax >= 0 && ax <= 4 && ay >= 0 && ay <= 4) {
@@ -44,7 +43,6 @@ const buildQrPath = () => {
         ax === 0 || ax === 4 || ay === 0 || ay === 4 || (ax === 2 && ay === 2)
       );
     }
-    // Timing patterns
     if (y === 6) return x % 2 === 0;
     if (x === 6) return y % 2 === 0;
     return rand() > 0.5;
@@ -61,7 +59,6 @@ const buildQrPath = () => {
 
 const QR_PATH = buildQrPath();
 
-/* ---------- Data ---------- */
 const accountLinks = [
   { label: "My Account", path: "/account" },
   { label: "Login / Register", path: "/login" },
@@ -71,7 +68,7 @@ const accountLinks = [
 ];
 const quickLinks = [
   { label: "Home", path: "/" },
-  { label: "Shop", path: "/products" },
+  { label: "Categories", path: "/category" },
   { label: "About", path: "/about" },
   { label: "Blog", path: "/blog" },
   { label: "Contact", path: "/contact" },
@@ -90,39 +87,45 @@ const iconProps = {
 
 const Footer = () => {
   const [email, setEmail] = useState("");
+  const { showToast } = useToast();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    // TODO: send `email` to your API / newsletter service here
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      showToast("Please enter a valid email address.", "error");
+      return;
+    }
+    showToast("Subscribed! Use code SAVE10 for 10% off your first order.");
     setEmail("");
   };
 
   return (
-    <footer className="w-full bg-black px-4 font-['Poppins'] text-white">
-      <div className="conatiner">
-        <div className="mx-auto max-w-[1170px] pb-[60px] pt-20">
-          <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 xl:grid-cols-[304px_262px_210px_196px_198px] xl:gap-0">
+    <footer className="w-full bg-black font-['Poppins'] text-white">
+      <div className="container">
+        <div className="pb-10 pt-12 sm:pt-16 lg:pb-[60px] lg:pt-20">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[304px_262px_210px_196px_198px] xl:gap-0">
             {/* Column 1: Brand + Subscribe */}
             <div>
               <h2 className="font-['Inter'] text-2xl font-bold leading-7 tracking-[0.03em]">
                 Exclusive
               </h2>
               <h3 className="mt-5 text-xl font-medium leading-7">Subscribe</h3>
-              <p className="mt-6 text-base leading-6">
+              <p className="mt-4 text-base leading-6 sm:mt-6">
                 Get 10% off your first order
               </p>
 
               <form
                 onSubmit={handleSubmit}
-                className="mt-4 flex h-12 w-[217px] items-center rounded border-[1.5px] border-white pl-4 pr-4"
+                className="mt-4 flex h-12 w-full max-w-[240px] items-center rounded border-[1.5px] border-white px-4"
               >
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full min-w-0 bg-transparent text-base leading-6 text-white outline-none placeholder:text-white/50"
+                  aria-label="Email for newsletter"
+                  className="w-full min-w-0 bg-transparent text-sm leading-6 text-white outline-none placeholder:text-white/50 sm:text-base"
                 />
                 <button
                   type="submit"
@@ -143,22 +146,31 @@ const Footer = () => {
             {/* Column 2: Support */}
             <div>
               <h3 className="text-xl font-medium leading-7">Support</h3>
-              <div className="mt-6 flex flex-col gap-4 text-base leading-6">
-                <p className="w-[180px]">
+              <div className="mt-4 flex flex-col gap-3 text-base leading-6 sm:mt-6 sm:gap-4">
+                <p className="max-w-[200px]">
                   111 Bijoy sarani, Dhaka, DH 1515, Bangladesh.
                 </p>
-                <a href="mailto:exclusive@gmail.com">exclusive@gmail.com</a>
-                <a href="tel:+88015888889999">+88015-88888-9999</a>
+                <a
+                  href="mailto:exclusive@gmail.com"
+                  className="hover:underline"
+                >
+                  exclusive@gmail.com
+                </a>
+                <a href="tel:+88015888889999" className="hover:underline">
+                  +88015-88888-9999
+                </a>
               </div>
             </div>
 
             {/* Column 3: Account */}
             <div>
               <h3 className="text-xl font-medium leading-7">Account</h3>
-              <ul className="mt-6 flex flex-col gap-4 text-base leading-6">
+              <ul className="mt-4 flex flex-col gap-3 text-base leading-6 sm:mt-6 sm:gap-4">
                 {accountLinks.map((item) => (
                   <li key={item.path}>
-                    <Link href={item.path}>{item.label}</Link>
+                    <Link href={item.path} className="hover:underline">
+                      {item.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -167,10 +179,12 @@ const Footer = () => {
             {/* Column 4: Quick Link */}
             <div>
               <h3 className="text-xl font-medium leading-7">Quick Link</h3>
-              <ul className="mt-6 flex flex-col gap-4 text-base leading-6">
+              <ul className="mt-4 flex flex-col gap-3 text-base leading-6 sm:mt-6 sm:gap-4">
                 {quickLinks.map((item) => (
                   <li key={item.path}>
-                    <a href={item.path}>{item.label}</a>
+                    <Link href={item.path} className="hover:underline">
+                      {item.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -179,12 +193,11 @@ const Footer = () => {
             {/* Column 5: Download App */}
             <div>
               <h3 className="text-xl font-medium leading-7">Download App</h3>
-              <p className="mt-6 text-xs font-medium leading-4 text-white/70">
+              <p className="mt-4 text-xs font-medium leading-4 text-white/70 sm:mt-6">
                 Save $3 with App New User Only
               </p>
 
               <div className="mt-2.5 flex gap-2.5">
-                {/* QR */}
                 <div className="h-20 w-20 shrink-0 bg-white">
                   <svg
                     viewBox="-0.5 -0.5 30 30"
@@ -196,12 +209,12 @@ const Footer = () => {
                   </svg>
                 </div>
 
-                {/* Store badges */}
                 <div className="mt-0.5 flex flex-col gap-2.5">
-                  {/* Google Play */}
                   <a
-                    href="#"
-                    className="flex h-8 w-[106px] items-center gap-1 rounded-md border border-[#A6A6A6] pl-1.5"
+                    href="https://play.google.com/store"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-8 w-[106px] items-center gap-1 rounded-md border border-[#A6A6A6] pl-1.5 transition-colors hover:border-white"
                   >
                     <svg
                       width="22"
@@ -233,10 +246,11 @@ const Footer = () => {
                     </span>
                   </a>
 
-                  {/* App Store */}
                   <a
-                    href="#"
-                    className="flex h-8 w-[106px] items-center gap-2 rounded-md border border-[#A6A6A6] pl-2"
+                    href="https://www.apple.com/app-store/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-8 w-[106px] items-center gap-2 rounded-md border border-[#A6A6A6] pl-2 transition-colors hover:border-white"
                   >
                     <svg
                       width="15"
@@ -259,26 +273,49 @@ const Footer = () => {
                 </div>
               </div>
 
-              {/* Social icons */}
               <div className="mt-[26px] flex items-center gap-6">
-                <a href="https://www.facebook.com" aria-label="Facebook">
+                <a
+                  href="https://www.facebook.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  className="hover:text-[#DB4444]"
+                >
                   <svg {...iconProps}>
                     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                   </svg>
                 </a>
-                <a href="https://www.twitter.com" aria-label="Twitter">
+                <a
+                  href="https://www.twitter.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Twitter"
+                  className="hover:text-[#DB4444]"
+                >
                   <svg {...iconProps}>
                     <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
                   </svg>
                 </a>
-                <a href="https://www.instagram.com" aria-label="Instagram">
+                <a
+                  href="https://www.instagram.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  className="hover:text-[#DB4444]"
+                >
                   <svg {...iconProps}>
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                   </svg>
                 </a>
-                <a href="https://www.linkedIn.com" aria-label="LinkedIn">
+                <a
+                  href="https://www.linkedin.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="hover:text-[#DB4444]"
+                >
                   <svg {...iconProps}>
                     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
                     <rect x="2" y="9" width="4" height="12" />
@@ -292,7 +329,7 @@ const Footer = () => {
 
         {/* Copyright */}
         <div className="border-t border-white/10 pb-6 pt-4">
-          <p className="flex items-center justify-center gap-[7px] text-base leading-6 text-white/25">
+          <p className="flex items-center justify-center gap-[7px] text-center text-sm leading-6 text-white/40 sm:text-base">
             <svg
               width="18"
               height="18"
@@ -302,11 +339,12 @@ const Footer = () => {
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
+              className="shrink-0"
             >
               <circle cx="12" cy="12" r="10" />
               <path d="M15 9.354a4 4 0 1 0 0 5.292" />
             </svg>
-            Copyright Rimel 2022. All right reserved
+            Copyright Exclusive 2026. All rights reserved
           </p>
         </div>
       </div>

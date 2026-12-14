@@ -7,11 +7,15 @@ import { useRouter } from "next/navigation";
 import { Inter, Poppins } from "next/font/google";
 import { useCart } from "../cart/cartcontext";
 import { useWishlist } from "../wishlist/wishlistcontext";
+import { useAuth } from "../auth/authcontext";
+import { useToast } from "../common/toastcontext";
+import ProductCard, { Stars } from "../common/ProductCard";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
 const defaultProduct = {
+  id: 1,
   name: "Havic HV G-92 Gamepad",
   price: 192,
   rating: 4,
@@ -32,7 +36,8 @@ const defaultProduct = {
   ],
   sizes: ["XS", "S", "M", "L", "XL"],
   defaultSize: "M",
-  category: { label: "Gaming", href: "/shop" },
+  category: { label: "Gaming", href: "/products" },
+  reviewList: [],
 };
 
 const defaultRelated = [
@@ -77,42 +82,6 @@ const defaultRelated = [
   },
 ];
 
-/* ---------- icons ---------- */
-
-function StarIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13.63l-5-4.87 6.91-1L12 1.5z" />
-    </svg>
-  );
-}
-
-function Stars({ rating }) {
-  return (
-    <div className="flex gap-[2px]" aria-label={`${rating} out of 5 stars`}>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const fill = Math.max(0, Math.min(1, rating - i));
-        return (
-          <span key={i} className="relative inline-block h-[18px] w-[18px]">
-            <StarIcon className="absolute inset-0 h-full w-full text-[#BFBFBF]" />
-            <span
-              className="absolute inset-0 overflow-hidden"
-              style={{ width: `${fill * 100}%` }}
-            >
-              <StarIcon className="h-[18px] w-[18px] max-w-none text-[#FFAD33]" />
-            </span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 function HeartIcon({ filled, className = "h-5 w-5" }) {
   return (
     <svg
@@ -130,29 +99,11 @@ function HeartIcon({ filled, className = "h-5 w-5" }) {
   );
 }
 
-function EyeIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
 function TruckIcon() {
   return (
     <svg
       viewBox="0 0 32 32"
-      className="h-10 w-10 shrink-0"
+      className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -173,7 +124,7 @@ function ReturnIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-10 w-10 shrink-0"
+      className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.2"
@@ -189,93 +140,6 @@ function ReturnIcon() {
   );
 }
 
-/* ---------- related card ---------- */
-
-function RelatedCard({ product }) {
-  const { addToCart } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
-  const liked = isInWishlist(product.name);
-
-  return (
-    <div className="w-[270px] shrink-0">
-      <div className="group relative h-[250px] w-[270px] overflow-hidden rounded bg-[#F5F5F5]">
-        {product.discount ? (
-          <span className="absolute left-3 top-3 rounded bg-[#DB4444] px-3 py-1 text-xs leading-[18px] text-[#FAFAFA]">
-            -{product.discount}%
-          </span>
-        ) : null}
-
-        <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => toggleWishlist(product)}
-            aria-label="Add to wishlist"
-            aria-pressed={liked}
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-black transition hover:text-[#DB4444]"
-          >
-            <HeartIcon filled={liked} className={`h-5 w-5 ${liked ? "text-[#DB4444]" : ""}`} />
-          </button>
-          <button
-            type="button"
-            aria-label="Quick view"
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-black transition hover:text-[#DB4444]"
-          >
-            <EyeIcon />
-          </button>
-        </div>
-
-        <Link href={`/product/${product.id}`} className="flex h-full w-full items-center justify-center">
-          <Image
-            src={product.image}
-            alt={product.name}
-            width={190}
-            height={180}
-            className="h-[180px] w-[190px] object-contain"
-          />
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => addToCart(product)}
-          className="absolute bottom-0 left-0 h-[41px] w-full translate-y-full bg-black text-base font-medium text-white transition-transform duration-200 group-hover:translate-y-0 focus-visible:translate-y-0"
-        >
-          Add To Cart
-        </button>
-      </div>
-
-      <h3 className="mt-4 text-base font-medium leading-6 text-black">
-        <Link
-          href={`/product/${product.id}`}
-          className="transition-colors hover:text-[#DB4444]"
-        >
-          {product.name}
-        </Link>
-      </h3>
-      <div className="mt-2 flex gap-3 text-base font-medium leading-6">
-        <span className="text-[#DB4444]">${product.price}</span>
-        {product.oldPrice ? (
-          <span className="text-black/50 line-through">${product.oldPrice}</span>
-        ) : null}
-      </div>
-      <div className="mt-2 flex items-center gap-2.5">
-        <Stars rating={product.rating} />
-        <span className="text-sm font-semibold leading-[21px] text-black/50">
-          ({product.reviews})
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- page section ---------- */
-
-/**
- * <ProductDetails
- *   product={{ name, price, rating, reviews, inStock, description, image,
- *              thumbnails: [], colors: [{ name, value }], sizes: [], defaultSize }}
- *   related={[{ id, name, image, price, oldPrice?, discount?, rating, reviews }]}
- * />
- */
 export default function ProductDetails({
   product = defaultProduct,
   related = defaultRelated,
@@ -283,247 +147,487 @@ export default function ProductDetails({
   const router = useRouter();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const { user, reviews: userReviews, addReview } = useAuth();
+  const { showToast } = useToast();
 
   const [mainImage, setMainImage] = useState(product.image);
   const [color, setColor] = useState(product.colors?.[0]?.name);
   const [size, setSize] = useState(product.defaultSize ?? product.sizes?.[0]);
   const [quantity, setQuantity] = useState(1);
 
+  const [showPostal, setShowPostal] = useState(false);
+  const [postalCode, setPostalCode] = useState("");
+  const [postalStatus, setPostalStatus] = useState("");
+  const [showReturnInfo, setShowReturnInfo] = useState(false);
+
+  const [newRating, setNewRating] = useState(5);
+  const [newComment, setNewComment] = useState("");
+
   const liked = isInWishlist(product.name);
+  const thumbnails = product.thumbnails?.length
+    ? product.thumbnails
+    : [product.image];
+
+  const productUserReviews = userReviews.filter(
+    (r) => String(r.productId) === String(product.id)
+  );
+  const allReviews = [
+    ...productUserReviews.map((r) => ({
+      reviewerName: user
+        ? `${user.firstName} ${user.lastName}`.trim() || user.username
+        : "You",
+      rating: r.rating,
+      comment: r.comment,
+      date: r.date,
+    })),
+    ...(product.reviewList ?? []),
+  ];
+
+  const handleAddToCart = () => {
+    addToCart({ ...product, color, size }, quantity);
+    showToast(`Added ${quantity} × ${product.name} to cart`);
+  };
 
   const buyNow = () => {
-    addToCart(product, quantity);
+    addToCart({ ...product, color, size }, quantity);
     router.push("/checkout");
+  };
+
+  const checkPostal = (e) => {
+    e.preventDefault();
+    if (!postalCode.trim()) {
+      setPostalStatus("Please enter a valid postal code.");
+      return;
+    }
+    setPostalStatus(
+      `Express delivery available for ${postalCode.trim()} (2-3 business days).`
+    );
+  };
+
+  const submitReview = (e) => {
+    e.preventDefault();
+    if (!newComment.trim()) {
+      showToast("Please write a review comment.", "error");
+      return;
+    }
+    addReview({
+      productId: product.id,
+      productName: product.name,
+      rating: newRating,
+      comment: newComment.trim(),
+    });
+    setNewComment("");
+    showToast("Thank you! Your review has been posted.");
   };
 
   return (
     <section
-      className={`${poppins.className} mx-auto w-full max-w-[1170px] bg-white px-4 pb-20 pt-12 text-black xl:px-0`}
+      className={`${poppins.className} bg-white pb-20 pt-8 text-black sm:pt-12 lg:pb-[140px]`}
     >
-      {/* Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-3 text-sm leading-[21px]"
-      >
-        <Link href="/account" className="text-black/50 transition-colors hover:text-black">
-          Account
-        </Link>
-        <span className="text-black/50">/</span>
-        <Link
-          href={product.category?.href ?? "/shop"}
-          className="text-black/50 transition-colors hover:text-black"
+      <div className="container">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-xs leading-[21px] sm:gap-3 sm:text-sm"
         >
-          {product.category?.label ?? "Gaming"}
-        </Link>
-        <span className="text-black/50">/</span>
-        <span className="text-black">{product.name}</span>
-      </nav>
+          <Link
+            href="/"
+            className="text-black/50 transition-colors hover:text-black"
+          >
+            Home
+          </Link>
+          <span className="text-black/50">/</span>
+          <Link
+            href={product.category?.href ?? "/products"}
+            className="capitalize text-black/50 transition-colors hover:text-black"
+          >
+            {product.category?.label ?? "Products"}
+          </Link>
+          <span className="text-black/50">/</span>
+          <span className="line-clamp-1 text-black">{product.name}</span>
+        </nav>
 
-      {/* Product */}
-      <div className="mt-20 flex flex-col gap-10 lg:flex-row lg:gap-0">
-        {/* Thumbnails */}
-        <div className="flex gap-4 overflow-x-auto lg:w-[170px] lg:shrink-0 lg:flex-col lg:overflow-visible">
-          {(product.thumbnails?.length ? product.thumbnails : [product.image]).map((src) => (
-            <button
-              key={src}
-              type="button"
-              onClick={() => setMainImage(src)}
-              aria-label="Show this image"
-              className="relative h-[138px] w-[170px] shrink-0 overflow-hidden rounded bg-[#F5F5F5] transition-opacity hover:opacity-80"
+        {/* Product layout */}
+        <div className="mt-8 flex flex-col gap-8 sm:mt-12 lg:mt-20 lg:flex-row lg:gap-8 xl:gap-0">
+          {/* Thumbnails */}
+          <div className="order-2 flex gap-3 overflow-x-auto pb-1 lg:order-1 lg:w-[150px] lg:shrink-0 lg:flex-col lg:gap-4 lg:overflow-visible xl:w-[170px]">
+            {thumbnails.map((src, idx) => (
+              <button
+                key={`${src}-${idx}`}
+                type="button"
+                onClick={() => setMainImage(src)}
+                aria-label={`Show image ${idx + 1}`}
+                className={`relative h-20 w-24 shrink-0 cursor-pointer overflow-hidden rounded border bg-[#F5F5F5] transition-all sm:h-28 sm:w-32 lg:h-[138px] lg:w-full ${
+                  mainImage === src
+                    ? "border-[#DB4444]"
+                    : "border-transparent hover:opacity-80"
+                }`}
+              >
+                <Image
+                  src={src}
+                  alt={product.name}
+                  fill
+                  sizes="170px"
+                  className="object-contain p-2 sm:p-3"
+                />
+              </button>
+            ))}
+          </div>
+
+          {/* Main image */}
+          <div className="order-1 relative h-[300px] w-full overflow-hidden rounded bg-[#F5F5F5] sm:h-[420px] lg:order-2 lg:h-[600px] lg:flex-1 xl:ml-[30px] xl:w-[500px] xl:flex-none">
+            <Image
+              src={mainImage}
+              alt={product.name}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 500px"
+              className="object-contain p-6"
+            />
+          </div>
+
+          {/* Info */}
+          <div className="order-3 w-full lg:w-[380px] lg:shrink-0 xl:ml-[70px] xl:w-[400px]">
+            <h1
+              className={`${inter.className} text-xl font-semibold leading-snug tracking-[0.03em] sm:text-2xl sm:leading-7`}
             >
-              <Image
-                src={src}
-                alt={product.name}
-                fill
-                sizes="170px"
-                className="object-contain p-3"
+              {product.name}
+            </h1>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-sm leading-[21px] sm:mt-4">
+              <Stars rating={product.rating} />
+              <span className="text-black/50">
+                ({allReviews.length || product.reviews} Reviews)
+              </span>
+              <span
+                className="ml-1 h-4 w-px bg-black/50"
+                aria-hidden="true"
               />
+              <span
+                className={
+                  product.inStock ? "text-[#00AA44]" : "text-[#DB4444]"
+                }
+              >
+                {product.inStock ? "In Stock" : "Out of Stock"}
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-baseline gap-3">
+              <p
+                className={`${inter.className} text-2xl font-medium leading-6 tracking-[0.03em]`}
+              >
+                ${Number(product.price).toFixed(2)}
+              </p>
+              {product.oldPrice ? (
+                <span className="text-base text-black/40 line-through">
+                  ${Number(product.oldPrice).toFixed(2)}
+                </span>
+              ) : null}
+            </div>
+
+            <p className="mt-5 text-sm leading-[22px] text-black/80 sm:mt-6">
+              {product.description}
+            </p>
+
+            <hr className="mt-6 border-0 border-t border-black/30" />
+
+            {/* Colours */}
+            {product.colors?.length > 0 && (
+              <div className="mt-5 flex items-center gap-6">
+                <span
+                  className={`${inter.className} text-lg leading-6 tracking-[0.03em] sm:text-xl`}
+                >
+                  Colours:
+                </span>
+                <div className="flex items-center gap-3">
+                  {product.colors.map((c) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      onClick={() => setColor(c.name)}
+                      aria-label={c.name}
+                      aria-pressed={color === c.name}
+                      className={`h-5 w-5 cursor-pointer rounded-full border border-black/20 transition-all ${
+                        color === c.name
+                          ? "outline outline-2 outline-offset-2 outline-black"
+                          : ""
+                      }`}
+                      style={{ backgroundColor: c.value }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Size */}
+            {product.sizes?.length > 0 && (
+              <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6">
+                <span
+                  className={`${inter.className} text-lg leading-6 tracking-[0.03em] sm:text-xl`}
+                >
+                  Size:
+                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  {product.sizes.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setSize(s)}
+                      aria-pressed={size === s}
+                      className={`flex h-8 w-9 cursor-pointer items-center justify-center rounded border text-sm font-medium leading-[21px] transition-colors ${
+                        size === s
+                          ? "border-[#DB4444] bg-[#DB4444] text-[#FAFAFA]"
+                          : "border-black/50 bg-transparent text-black hover:border-[#DB4444]"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Quantity + Buy Now + Add To Cart + Wishlist */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="flex h-11 w-[140px] shrink-0 sm:w-[155px]">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="flex w-10 cursor-pointer items-center justify-center rounded-l border border-black/50 transition-colors hover:bg-black hover:text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                  </svg>
+                </button>
+                <div
+                  className={`${inter.className} flex flex-1 items-center justify-center border-y border-black/50 text-lg font-medium leading-7 sm:text-xl`}
+                  aria-live="polite"
+                >
+                  {quantity}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                  className="flex w-10 cursor-pointer items-center justify-center rounded-r border border-[#DB4444] bg-[#DB4444] text-[#FAFAFA] transition-colors hover:bg-[#E07575]"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={buyNow}
+                className="flex h-11 min-w-[130px] flex-1 cursor-pointer items-center justify-center rounded bg-[#DB4444] px-5 text-sm font-medium leading-6 text-[#FAFAFA] transition-colors hover:bg-[#E07575] sm:text-base"
+              >
+                Buy Now
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  toggleWishlist(product);
+                  showToast(
+                    liked
+                      ? `Removed ${product.name} from wishlist`
+                      : `Added ${product.name} to wishlist`,
+                    "info"
+                  );
+                }}
+                aria-label="Add to wishlist"
+                aria-pressed={liked}
+                className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded border border-black/50 transition-colors hover:text-[#DB4444] ${
+                  liked ? "text-[#DB4444]" : "text-black"
+                }`}
+              >
+                <HeartIcon filled={liked} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="mt-3 flex h-11 w-full cursor-pointer items-center justify-center rounded border border-black bg-black text-sm font-medium text-white transition-colors hover:bg-neutral-800 sm:text-base"
+            >
+              Add To Cart
             </button>
+
+            {/* Delivery info */}
+            <div className="mt-8 rounded border border-black/40">
+              <div className="border-b border-black/40 p-4">
+                <div className="flex items-center gap-4">
+                  <TruckIcon />
+                  <div>
+                    <p className="text-base font-medium leading-6">
+                      Free Delivery
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setShowPostal((v) => !v)}
+                      className="mt-1 cursor-pointer text-left text-xs font-medium leading-[18px] underline hover:text-[#DB4444]"
+                    >
+                      {product.shippingInformation ||
+                        "Enter your postal code for Delivery Availability"}
+                    </button>
+                  </div>
+                </div>
+                {showPostal && (
+                  <form onSubmit={checkPostal} className="mt-3 flex gap-2">
+                    <input
+                      type="text"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      placeholder="e.g. 1215"
+                      className="h-9 flex-1 rounded border border-black/30 px-3 text-xs outline-none focus:border-black"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded bg-black px-3 text-xs font-medium text-white hover:bg-[#DB4444]"
+                    >
+                      Check
+                    </button>
+                  </form>
+                )}
+                {postalStatus && (
+                  <p className="mt-2 text-xs text-[#00AA44]">{postalStatus}</p>
+                )}
+              </div>
+
+              <div className="p-4">
+                <div className="flex items-center gap-4">
+                  <ReturnIcon />
+                  <div>
+                    <p className="text-base font-medium leading-6">
+                      Return Delivery
+                    </p>
+                    <p className="mt-1 text-xs font-medium leading-[18px]">
+                      {product.returnPolicy ||
+                        "Free 30 Days Delivery Returns."}{" "}
+                      <button
+                        type="button"
+                        onClick={() => setShowReturnInfo((v) => !v)}
+                        className="cursor-pointer underline hover:text-[#DB4444]"
+                      >
+                        Details
+                      </button>
+                    </p>
+                  </div>
+                </div>
+                {showReturnInfo && (
+                  <p className="mt-2 text-xs leading-5 text-black/70">
+                    Unused items in original packaging can be returned within 30
+                    days from delivery. Visit My Returns in your account to
+                    start a return.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Customer Reviews */}
+        <div className="mt-16 border-t border-black/15 pt-12">
+          <h2 className="text-xl font-semibold sm:text-2xl">
+            Customer Reviews ({allReviews.length})
+          </h2>
+
+          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="space-y-4">
+              {allReviews.length === 0 ? (
+                <p className="text-sm text-black/60">
+                  No reviews yet. Be the first to review this product!
+                </p>
+              ) : (
+                allReviews.map((rev, i) => (
+                  <div
+                    key={`${rev.reviewerName}-${i}`}
+                    className="rounded border border-black/15 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{rev.reviewerName}</span>
+                      <Stars rating={rev.rating} size={14} />
+                    </div>
+                    <p className="mt-2 text-sm text-black/75">{rev.comment}</p>
+                    {rev.date && (
+                      <p className="mt-1 text-xs text-black/40">
+                        {String(rev.date).slice(0, 10)}
+                      </p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form
+              onSubmit={submitReview}
+              className="h-fit rounded border border-black/15 bg-[#F5F5F5]/60 p-5"
+            >
+              <h3 className="text-base font-semibold">Write a Review</h3>
+              <div className="mt-3 flex items-center gap-2">
+                <span className="text-sm">Rating:</span>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setNewRating(star)}
+                    aria-label={`${star} stars`}
+                    className={`cursor-pointer text-xl ${
+                      star <= newRating ? "text-[#FFAD33]" : "text-black/25"
+                    }`}
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+              <textarea
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                rows={3}
+                placeholder="Share your experience with this product..."
+                className="mt-3 w-full rounded border border-black/20 bg-white p-3 text-sm outline-none focus:border-black"
+              />
+              <button
+                type="submit"
+                className="mt-3 rounded bg-[#DB4444] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#E07575]"
+              >
+                Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Related items */}
+        <div className="mt-16 flex items-center gap-4 lg:mt-[120px]">
+          <span className="h-9 w-4 rounded bg-[#DB4444] sm:h-10 sm:w-5" />
+          <h2 className="text-sm font-semibold leading-5 text-[#DB4444] sm:text-base">
+            Related Item
+          </h2>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-[60px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-[30px]">
+          {related.map((item) => (
+            <ProductCard key={item.id} product={item} />
           ))}
         </div>
-
-        {/* Main image */}
-        <div className="relative h-[400px] w-full overflow-hidden rounded bg-[#F5F5F5] lg:ml-[30px] lg:h-[600px] lg:w-[500px] lg:shrink-0">
-          <Image
-            src={mainImage}
-            alt={product.name}
-            fill
-            priority
-            sizes="500px"
-            className="object-contain p-6"
-          />
-        </div>
-
-        {/* Info */}
-        <div className="w-full lg:ml-[70px] lg:w-[400px] lg:shrink-0">
-          <h1
-            className={`${inter.className} text-2xl font-semibold leading-6 tracking-[0.03em]`}
-          >
-            {product.name}
-          </h1>
-
-          <div className="mt-4 flex items-center gap-2.5 text-sm leading-[21px]">
-            <Stars rating={product.rating} />
-            <span className="text-black/50">({product.reviews} Reviews)</span>
-            <span className="ml-1.5 h-4 w-px bg-black/50" aria-hidden="true" />
-            <span className={product.inStock ? "ml-1.5 text-[#00FF66]" : "ml-1.5 text-[#DB4444]"}>
-              {product.inStock ? "In Stock" : "Out of Stock"}
-            </span>
-          </div>
-
-          <p
-            className={`${inter.className} mt-4 text-2xl leading-6 tracking-[0.03em]`}
-          >
-            ${product.price.toFixed(2)}
-          </p>
-
-          <p className="mt-6 text-sm leading-[21px]">{product.description}</p>
-
-          <hr className="mt-6 border-0 border-t border-black/50" />
-
-          {/* Colours */}
-          {product.colors?.length > 0 && (
-          <div className="mt-5 flex items-center gap-6">
-            <span className={`${inter.className} text-xl leading-6 tracking-[0.03em]`}>
-              Colours:
-            </span>
-            <div className="flex items-center gap-3">
-              {product.colors.map((c) => (
-                <button
-                  key={c.name}
-                  type="button"
-                  onClick={() => setColor(c.name)}
-                  aria-label={c.name}
-                  aria-pressed={color === c.name}
-                  className={`h-5 w-5 rounded-full transition-all ${
-                    color === c.name
-                      ? "outline outline-2 outline-offset-2 outline-black"
-                      : ""
-                  }`}
-                  style={{ backgroundColor: c.value }}
-                />
-              ))}
-            </div>
-          </div>
-          )}
-
-          {/* Size */}
-          {product.sizes?.length > 0 && (
-          <div className="mt-[22px] flex items-center gap-6">
-            <span className={`${inter.className} text-xl leading-6 tracking-[0.03em]`}>
-              Size:
-            </span>
-            <div className="flex items-center gap-4">
-              {product.sizes.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSize(s)}
-                  aria-pressed={size === s}
-                  className={`flex h-8 w-8 items-center justify-center rounded border text-sm font-medium leading-[21px] transition-colors ${
-                    size === s
-                      ? "border-[#DB4444] bg-[#DB4444] text-[#FAFAFA]"
-                      : "border-black/50 bg-transparent text-black hover:border-[#DB4444]"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          )}
-
-          {/* Quantity + buy */}
-          <div className="mt-6 flex items-center">
-            <div className="flex h-11 w-[159px] shrink-0">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-                className="flex w-10 items-center justify-center rounded-l border border-black/50 transition-colors hover:bg-black hover:text-white"
-              >
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <path d="M5 12h14" />
-                </svg>
-              </button>
-              <div
-                className={`${inter.className} flex flex-1 items-center justify-center border-y border-black/50 text-xl font-medium leading-7`}
-                aria-live="polite"
-              >
-                {quantity}
-              </div>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => q + 1)}
-                aria-label="Increase quantity"
-                className="flex w-10 items-center justify-center rounded-r border border-[#DB4444] bg-[#DB4444] text-[#FAFAFA] transition-colors hover:bg-[#E07575]"
-              >
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={buyNow}
-              className="ml-4 flex h-11 w-[165px] shrink-0 items-center justify-center rounded bg-[#DB4444] text-base font-medium leading-6 text-[#FAFAFA] transition-colors hover:bg-[#E07575]"
-            >
-              Buy Now
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleWishlist(product)}
-              aria-label="Add to wishlist"
-              aria-pressed={liked}
-              className={`ml-5 flex h-10 w-10 shrink-0 items-center justify-center rounded border border-black/50 transition-colors hover:text-[#DB4444] ${
-                liked ? "text-[#DB4444]" : "text-black"
-              }`}
-            >
-              <HeartIcon filled={liked} />
-            </button>
-          </div>
-
-          {/* Delivery info */}
-          <div className="mt-10 rounded border border-black/50">
-            <div className="flex h-[90px] items-center gap-4 border-b border-black/50 px-4">
-              <TruckIcon />
-              <div>
-                <p className="text-base font-medium leading-6">Free Delivery</p>
-                <p className="mt-2 text-xs font-medium leading-[18px] underline">
-                  Enter your postal code for Delivery Availability
-                </p>
-              </div>
-            </div>
-            <div className="flex h-[89px] items-center gap-4 px-4">
-              <ReturnIcon />
-              <div>
-                <p className="text-base font-medium leading-6">Return Delivery</p>
-                <p className="mt-2 text-xs font-medium leading-[18px]">
-                  Free 30 Days Delivery Returns.{" "}
-                  <Link href="#" className="underline">
-                    Details
-                  </Link>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Related items */}
-      <div className="mt-[140px] flex items-center gap-4">
-        <span className="h-10 w-5 rounded bg-[#DB4444]" />
-        <h2 className="text-base font-semibold leading-5 text-[#DB4444]">
-          Related Item
-        </h2>
-      </div>
-
-      <div className="mt-[60px] grid grid-cols-[repeat(auto-fill,270px)] justify-center gap-x-[30px] gap-y-[60px] lg:justify-start">
-        {related.map((item) => (
-          <RelatedCard key={item.id} product={item} />
-        ))}
       </div>
     </section>
   );

@@ -1,20 +1,20 @@
-import React from 'react'
-import Story from '../components/about/story'
-import Stats from '../components/about/stats'
-import Team from '../components/about/team'
-import Delivery from '../components/shared/delivery'
+import React from "react";
+import Story from "../components/about/story";
+import Stats from "../components/about/stats";
+import Team from "../components/about/team";
+import Delivery from "../components/shared/delivery";
 
 const page = () => {
   return (
-    <section className='mt-20'>
+    <div className="pt-8 sm:pt-12 lg:pt-20">
       <div className="container">
-        <Story/>
-        <Stats/>
-        <Team/>
-        <Delivery/>
+        <Story />
+        <Stats />
+        <Team />
+        <Delivery />
       </div>
-    </section>
-  )
-}
+    </div>
+  );
+};
 
-export default page
+export default page;
